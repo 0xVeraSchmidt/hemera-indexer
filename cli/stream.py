@@ -11,6 +11,7 @@ from indexer.domain import Domain
 from indexer.exporters.item_exporter import create_item_exporters
 from indexer.utils.exception_recorder import ExceptionRecorder
 from indexer.utils.logging_utils import configure_logging, configure_signals
+from indexer.utils.parameter_utils import check_file_exporter_parameter
 from indexer.utils.provider import get_provider_from_uri
 from indexer.utils.sync_recorder import create_recorder
 from indexer.utils.thread_local_proxy import ThreadLocalProxy
@@ -124,12 +125,12 @@ def calculate_execution_time(func):
     envvar="END_BLOCK",
 )
 @click.option(
-    "--partition-size",
-    default=50000,
+    "--blocks-per-file",
+    default=1000,
     show_default=True,
     type=int,
-    envvar="PARTITION_SIZE",
-    help="How many records was written to each file",
+    envvar="BLOCKS_PER_FILE",
+    help="How many blocks data was written to each file",
 )
 @click.option(
     "--period-seconds",
@@ -221,7 +222,7 @@ def stream(
     end_block,
     entity_types,
     output_types,
-    partition_size,
+    blocks_per_file,
     period_seconds=10,
     batch_size=10,
     debug_batch_size=1,
@@ -238,9 +239,13 @@ def stream(
     debug_provider_uri = pick_random_provider_uri(debug_provider_uri)
     logging.info("Using provider " + provider_uri)
     logging.info("Using debug provider " + debug_provider_uri)
+
+    # parameter logic checking
+    check_file_exporter_parameter(output, block_batch_size, blocks_per_file)
+
     # build config
     config = {
-        "partition_size": partition_size,
+        "blocks_per_file": blocks_per_file,
     }
 
     if postgres_url:
