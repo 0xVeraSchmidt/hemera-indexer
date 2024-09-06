@@ -7,7 +7,7 @@ from common.models import HemeraModel, general_converter
 
 
 class UniswapV3Tokens(HemeraModel):
-    __tablename__ = "feature_uniswap_v3_tokens"
+    __tablename__ = "af_uniswap_v3_tokens"
 
     nft_address = Column(BYTEA, primary_key=True)
     token_id = Column(NUMERIC(100), primary_key=True)
@@ -17,7 +17,8 @@ class UniswapV3Tokens(HemeraModel):
     tick_upper = Column(NUMERIC(100))
     fee = Column(NUMERIC(100))
 
-    called_block_number = Column(BIGINT)
+    block_number = Column(BIGINT)
+    block_timestamp = Column(BIGINT)
 
     create_time = Column(TIMESTAMP, server_default=func.now())
     update_time = Column(TIMESTAMP, server_default=func.now())
@@ -36,4 +37,4 @@ class UniswapV3Tokens(HemeraModel):
         ]
 
 
-Index("feature_uniswap_v3_tokens_nft_index", UniswapV3Tokens.nft_address)
+Index("af_uniswap_v3_tokens_nft_index", UniswapV3Tokens.nft_address)
